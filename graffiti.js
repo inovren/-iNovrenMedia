@@ -3,7 +3,7 @@
    a slow parallax scroll, and a spray-paint trail that follows the mouse. */
 (function () {
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var finePointer = window.matchMedia && matchMedia('(pointer: fine)').matches;
+  var finePointer = window.matchMedia && (matchMedia('(pointer: fine)').matches || matchMedia('(any-pointer: fine)').matches);
   var CYAN = '45,226,230', PURPLE = '139,92,246', PINK = '236,72,153', WHITE = '240,235,255', RED = '239,68,68', BLUE = '59,130,246', INK = '8,6,12';
 
   var grain = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
@@ -216,7 +216,8 @@
   window.addEventListener('scroll', kick, { passive: true });
   window.addEventListener('resize', function () { size(); kick(); });
 
-  if (finePointer && !reduce) {
+  // The spray only follows your own mouse, so it stays on even with "reduce motion"
+  if (finePointer) {
     var sprayCol = 0, lastSpray = 0;
     document.addEventListener('mousemove', function (e) {
       var now = performance.now(); if (now - lastSpray < 16) return; lastSpray = now;
