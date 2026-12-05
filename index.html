@@ -348,6 +348,7 @@
     .cur-ring.lock b{opacity:1}
     .cur-ring.click{width:24px;height:24px;margin:-12px 0 0 -12px}
     .cur-ring.lock.click{width:38px;height:38px;margin:-19px 0 0 -19px}
+    body.cur-calm .cur,body.cur-calm .cur-ring,body.cur-calm .cur-ring i,body.cur-calm .cur-ring b{transition:none}
     .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:50;padding:12px 18px;border-radius:14px;background:#f5f0ff;color:#1a0b2e;font-weight:800;box-shadow:0 10px 40px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
     .toast.show{opacity:1;transform:translate(-50%,0)}
     body.villain main,body.villain header,body.villain footer{filter:hue-rotate(110deg) saturate(1.3)}
@@ -760,7 +761,9 @@
 </script>
 <script>
 (function(){
-  if(!window.matchMedia || !matchMedia('(pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if(!window.matchMedia || !(matchMedia('(pointer: fine)').matches || matchMedia('(any-pointer: fine)').matches)) return;
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(calm) document.body.classList.add('cur-calm');
   var dot = document.createElement('div'); dot.className = 'cur cur-dot';
   var ring = document.createElement('div'); ring.className = 'cur cur-ring'; ring.innerHTML = '<i></i><i></i><i></i><i></i><b></b>';
   var label = ring.querySelector('b');
@@ -778,7 +781,8 @@
     return 'OPEN';
   }
   function type(text){
-    clearInterval(typeT); var n = 0; label.textContent = '> _';
+    clearInterval(typeT); if(calm){ label.textContent = '> ' + text; return; }
+    var n = 0; label.textContent = '> _';
     typeT = setInterval(function(){ n++; label.textContent = '> ' + text.slice(0, n) + (n < text.length ? '_' : ''); if(n >= text.length) clearInterval(typeT); }, 35);
   }
   document.addEventListener('mousemove', function(e){
@@ -794,7 +798,7 @@
   window.addEventListener('blur', function(){ dot.classList.remove('on'); ring.classList.remove('on'); });
   [].forEach.call(document.querySelectorAll('iframe'), function(f){ f.addEventListener('mouseenter', function(){ dot.classList.remove('on'); ring.classList.remove('on'); }); });
   (function loop(){
-    rx += (mx - rx) * 0.22; ry += (my - ry) * 0.22;
+    if(calm){ rx = mx; ry = my; } else { rx += (mx - rx) * 0.22; ry += (my - ry) * 0.22; }
     dot.style.transform = 'translate(' + mx + 'px,' + my + 'px)';
     ring.style.transform = 'translate(' + rx + 'px,' + ry + 'px)';
     requestAnimationFrame(loop);
