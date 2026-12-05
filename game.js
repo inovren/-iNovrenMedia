@@ -12,7 +12,7 @@
   ];
 
   function setup(canvas) {
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d'), A = window.RenArcade;
     var img = new Image(), imgReady = false;
     var tries = 0, avatarSrc = canvas.getAttribute('data-avatar') || 'avatar.jpg';
     img.onload = function () { imgReady = true; draw(); };
@@ -38,7 +38,7 @@
         t: 0, speed: 380, dist: 0,
         y: GROUND, vy: 0, rot: 0, squash: 0, onGround: true,
         obs: [], nextGap: 1.2, flash: 0, flashText: '',
-        overLine: '', groundOff: 0
+        overLine: '', groundOff: 0, coins: [], coinGap: 2.5, earned: 0, trail: [], pops: []
       };
     }
 
@@ -74,6 +74,11 @@
       state.nextGap = minGap + Math.random() * 0.8;
     }
 
+    function earn(n, x, y) {
+      state.earned += n; if (A) A.addCoins(n);
+      if (x != null) state.pops.push({ text: '+' + n, x: x, y: y, t: 0 });
+    }
+
     function hit(o) {
       var px = 70, pr = 19, py = state.y - 22;
       var cx = Math.max(o.x + 4, Math.min(px, o.x + o.w - 4));
@@ -104,6 +109,21 @@
 
       s.nextGap -= dt;
       if (s.nextGap <= 0) spawn();
+      if (A) {
+        s.coinGap -= dt;
+        if (s.coinGap <= 0) { s.coins.push({ x: W + 20, y: GROUND - 60 - Math.random() * 70, t: Math.random() * 6 }); s.coinGap = 1.8 + Math.random() * 2.6; }
+        for (var c = s.coins.length - 1; c >= 0; c--) {
+          var cn = s.coins[c]; cn.x -= s.speed * dt; cn.t += dt;
+          var ddx = cn.x - 70, ddy = cn.y - (s.y - 22);
+          if (ddx * ddx + ddy * ddy < 30 * 30) { earn(1, cn.x, cn.y); s.coins.splice(c, 1); continue; }
+          if (cn.x < -20) s.coins.splice(c, 1);
+        }
+        s.trail.forEach(function (p) { p.age += dt; p.x -= s.speed * dt; });
+        s.trail.push({ x: 70, y: s.y - 22, age: 0 });
+        s.trail = s.trail.filter(function (p) { return p.age < 0.9; });
+      }
+      s.pops.forEach(function (p) { p.t += dt; p.y -= 30 * dt; });
+      s.pops = s.pops.filter(function (p) { return p.t < 1; });
       for (var i = s.obs.length - 1; i >= 0; i--) {
         var o = s.obs[i];
         o.x -= (o.kind === 'fish' ? s.speed * 1.15 : s.speed) * dt;
@@ -117,6 +137,7 @@
       var s = state, sc = Math.floor(s.dist / 10);
       s.mode = 'over'; s.t = 0;
       s.overLine = OVER_LINES[Math.floor(Math.random() * OVER_LINES.length)];
+      if (A) { var bonus = Math.floor(sc / 250); if (bonus) earn(bonus); }
       if (sc > best) { best = sc; s.newBest = true; try { localStorage.setItem('renRunBest', best); } catch (e) {} }
     }
 
@@ -132,10 +153,16 @@
       ctx.setTransform(k, 0, 0, k, 0, 0);
       ctx.clearRect(0, 0, W, H);
 
-      // ground
-      ctx.strokeStyle = 'rgba(168,85,247,.7)'; ctx.lineWidth = 2;
+      // stage + ground
+      var st = A ? A.stage() : null;
+      if (st && st.fill) {
+        var bg = ctx.createLinearGradient(0, 0, 0, H);
+        st.fill.forEach(function (c, i) { bg.addColorStop(i / Math.max(1, st.fill.length - 1), c); });
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      }
+      ctx.strokeStyle = st ? st.ground : 'rgba(168,85,247,.7)'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(0, GROUND + 1); ctx.lineTo(W, GROUND + 1); ctx.stroke();
-      ctx.fillStyle = 'rgba(56,189,248,.35)';
+      ctx.fillStyle = st ? st.dash : 'rgba(56,189,248,.35)';
       for (var gx = -s.groundOff; gx < W; gx += 40) ctx.fillRect(gx, GROUND + 9, 14, 2);
 
       // obstacles
@@ -161,6 +188,12 @@
         }
       });
 
+      // coins + trail
+      if (A) {
+        s.coins.forEach(function (c) { A.drawCoin(ctx, c.x, c.y + Math.sin(c.t * 3) * 3, 9, c.t); });
+        if (s.mode === 'play') A.drawTrail(ctx, s.trail);
+      }
+
       // player shadow
       var air = Math.min(1, (GROUND - s.y) / 120);
       ctx.fillStyle = 'rgba(0,0,0,' + (0.35 - air * 0.2) + ')';
@@ -170,17 +203,25 @@
       var sq = s.squash, sx = 1 + sq * 0.18, sy = 1 - sq * 0.18;
       ctx.save();
       ctx.translate(70, s.y - 22 * sy); ctx.rotate(s.rot); ctx.scale(sx, sy);
-      ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.closePath();
-      ctx.save(); ctx.clip();
-      if (imgReady) ctx.drawImage(img, -26, -22, 52, 52); else { ctx.fillStyle = '#a855f7'; ctx.fillRect(-22, -22, 44, 44); }
+      if (A) A.drawPlayer(ctx, 22, s.t);
+      else {
+        ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.closePath();
+        ctx.save(); ctx.clip();
+        if (imgReady) ctx.drawImage(img, -26, -22, 52, 52); else { ctx.fillStyle = '#a855f7'; ctx.fillRect(-22, -22, 44, 44); }
+        ctx.restore();
+        ctx.lineWidth = 3; ctx.strokeStyle = '#a855f7'; ctx.stroke();
+      }
       ctx.restore();
-      ctx.lineWidth = 3; ctx.strokeStyle = '#a855f7'; ctx.stroke();
-      ctx.restore();
+
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 15px Segoe UI, Arial, sans-serif';
+      s.pops.forEach(function (p) { ctx.globalAlpha = Math.max(0, 1 - p.t); ctx.fillStyle = '#facc15'; ctx.fillText(p.text, p.x, p.y); });
+      ctx.globalAlpha = 1;
 
       // HUD
       ctx.textBaseline = 'top'; ctx.textAlign = 'right'; ctx.font = '700 15px Consolas, monospace';
       ctx.fillStyle = '#b3a9d6'; ctx.fillText('BEST ' + fmt(best), W - 16, 14);
       ctx.fillStyle = '#f5f0ff'; ctx.fillText(fmt(Math.floor(s.dist / 10)) + ' views', W - 16, 34);
+      if (A) { var ct = fmt(A.coins()); A.drawCoin(ctx, W - 28 - ctx.measureText(ct).width, 61, 7, 0); ctx.fillStyle = '#facc15'; ctx.fillText(ct, W - 16, 54); }
 
       if (s.flash > 0) {
         ctx.globalAlpha = Math.min(1, s.flash * 2);
@@ -200,7 +241,7 @@
         ctx.font = 'italic 600 16px Segoe UI, Arial, sans-serif'; ctx.fillStyle = '#e9d5ff';
         ctx.fillText('"' + s.overLine + '"', W / 2, 80);
         ctx.font = '600 14px Segoe UI, Arial, sans-serif'; ctx.fillStyle = '#b3a9d6';
-        ctx.fillText('Space or tap to try again', W / 2, 108);
+        ctx.fillText((A && s.earned ? '+' + fmt(s.earned) + ' coins. ' : '') + 'Space or tap to try again', W / 2, 108);
       }
     }
 
@@ -232,6 +273,7 @@
 
     reset();
     window.addEventListener('resize', resize);
+    if (A) A.onChange(function () { if (!running) draw(); });
     resize();
     start();
   }
