@@ -884,19 +884,21 @@
   // Hover/focus: the label "decrypts" from random characters, with a quick glitch
   function decode(a){
     if(reduce) return;
-    var lbl = a.querySelector('.lbl'), target = a._label, frame = 0, total = target.length + 6;
+    // ~8 frames of pure scramble ("buffering"), then letters lock in one by one behind a block cursor
+    var lbl = a.querySelector('.lbl'), target = a._label, frame = 0, WAIT = 8, total = WAIT + target.length * 2 + 2;
     clearInterval(a._t);
     a.classList.remove('glitch'); void a.offsetWidth; a.classList.add('glitch');
     a._t = setInterval(function(){
       frame++;
-      var out = '';
+      var done = Math.max(0, Math.floor((frame - WAIT) / 2)), out = '';
       for(var i = 0; i < target.length; i++){
-        if(target[i] === ' ' || i < frame - 6) out += target[i];
+        if(target[i] === ' ' || i < done) out += target[i];
+        else if(i === done && frame > WAIT && frame % 4 < 2) out += '█';
         else out += GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
       }
       lbl.textContent = out;
       if(frame >= total){ clearInterval(a._t); lbl.textContent = target; }
-    }, 28);
+    }, 45);
   }
   links.forEach(function(a){
     a.addEventListener('mouseenter', function(){ decode(a); });
