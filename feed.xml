@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
+<title>iNovren Media gaming blog</title><link>https://inovren.github.io/-iNovrenMedia/blog.html</link>
+<description>Games I'm playing, games I regret, and excuses in writing.</description><language>en-us</language>
+<atom:link href="https://inovren.github.io/-iNovrenMedia/feed.xml" rel="self" type="application/rss+xml"/>
+<item><title>I have a blog now</title><link>https://inovren.github.io/-iNovrenMedia/blog/i-have-a-blog-now.html</link><guid>https://inovren.github.io/-iNovrenMedia/blog/i-have-a-blog-now.html</guid><pubDate>Wed, 16 Dec 2026 18:00:00 GMT</pubDate><category>News</category><description>The videos are the loud version. This is the written one.</description></item>
+<item><title>New here? Start with these videos</title><link>https://inovren.github.io/-iNovrenMedia/blog/start-with-these-videos.html</link><guid>https://inovren.github.io/-iNovrenMedia/blog/start-with-these-videos.html</guid><pubDate>Wed, 16 Dec 2026 18:00:00 GMT</pubDate><category>Videos</category><description>Four videos, one fish, zero good decisions.</description></item>
+</channel></rss>

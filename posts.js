@@ -11,7 +11,9 @@
     game:  'Minecraft',                   // the little tag on the card
     blurb: 'One sentence for the card.',
     video: '',                            // optional: YouTube video ID (the part after watch?v=)
-    image: '',                            // optional: picture file you uploaded, like 'siege.jpg'
+    image: '',                            // optional: picture file you uploaded, like 'siege.jpg' (1200px wide or more)
+    updated: '',                          // optional: date you last improved it, same format
+    draft: false,                         // true hides it from the site until it's ready
     body: `
 First paragraph. Leave a blank line between paragraphs.
 
@@ -25,6 +27,14 @@ First paragraph. Leave a blank line between paragraphs.
 ![what the picture shows](picture.jpg)
 `
   },
+
+   WHAT MAKES A POST WORK (from the research)
+   - Write what only you can: what happened to you, what you tried, what went wrong.
+   - One game or one question per post, and put the game's name in the title.
+   - 2 or 3 of your own screenshots.
+   - Answer the question first, then tell the story.
+   - Improving an old post counts. Fix it up and set "updated".
+   - Share the link where that game's players already hang out.
 
    Rules: keep the comma after the last }, use \' for an apostrophe in title or
    blurb, and don't type a backtick (the ` key) inside the body.
@@ -87,6 +97,33 @@ If you just found me, here's where to start.
 [Killing HOMERS + Two Times!](https://www.youtube.com/watch?v=ZAvsKR5jQDM) Custom zombies, an Easter egg, and a death machine gun.
 
 Want to catch the next one live? [Follow on Twitch](https://www.twitch.tv/inovren) and turn on notifications.
+`
+  },
+
+  // DRAFT: hidden until you answer these in your own words and change draft to false.
+  {
+    slug:  'bo3-custom-zombies-homers',
+    title: 'Black Ops 3 custom zombies: killing Homers for an Easter egg',
+    date:  '2026-12-16',
+    game:  'Black Ops 3 Zombies',
+    blurb: 'TODO: one sentence on how it went.',
+    video: 'ZAvsKR5jQDM',
+    image: '',
+    draft: true,
+    body: `
+TODO: What's the map called, who made it, and is it worth playing? Say so in the first two sentences.
+
+## How to play it
+
+TODO: Where did you get the map, and how do you install it?
+
+## The Easter egg
+
+TODO: The steps that worked for you, in order. Say where you got stuck.
+
+## Is it worth it?
+
+TODO: Who would love it, who should skip it, and your best moment.
 `
   },
 

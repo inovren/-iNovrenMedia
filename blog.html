@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gaming blog | iNovren Media</title>
   <meta name="description" content="Ren's gaming blog. Games I'm playing, games I regret, and excuses in writing.">
+  <meta name="robots" content="max-image-preview:large">
+  <link rel="alternate" type="application/rss+xml" title="iNovren Media gaming blog" href="feed.xml">
   <link rel="icon" type="image/jpeg" href="avatar.jpg">
   <link rel="apple-touch-icon" href="avatar.jpg">
   <meta property="og:type" content="website">
@@ -12,8 +14,8 @@
   <meta property="og:title" content="Gaming blog | iNovren Media">
   <meta property="og:description" content="Ren's gaming blog. Games I'm playing, games I regret, and excuses in writing.">
   <meta property="og:url" content="https://inovren.github.io/-iNovrenMedia/blog.html">
-  <meta property="og:image" content="https://inovren.github.io/-iNovrenMedia/avatar.jpg">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://inovren.github.io/-iNovrenMedia/blog-cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@iNovRen">
   <!-- Header, footer, cursor and menu are copied from index.html. Change them there too. Posts live in posts.js. -->
   <style>
@@ -152,6 +154,32 @@
     .post-blurb{margin-top:6px;color:var(--muted);font-size:.95rem;line-height:1.45}
     .post-meta{margin-top:10px;color:#2de2e6;font:600 .8rem Consolas,'Courier New',monospace}
     .post-card:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+    .btn{padding:12px 20px;border-radius:12px;border:1px solid var(--border);font-weight:700;transition:.2s;position:relative;overflow:hidden;z-index:0}
+    .btn::before{
+      content:"";position:absolute;top:50%;left:50%;width:220%;padding-bottom:220%;
+      background:#fff;
+      clip-path:polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+      transform:translate(-50%,-50%) scale(0) rotate(0deg);
+      transition:transform .45s cubic-bezier(.6,0,.4,1);
+      opacity:.16;z-index:-1;pointer-events:none;
+    }
+    .btn:hover::before{transform:translate(-50%,-50%) scale(1) rotate(15deg)}
+    .btn.primary{background:var(--sunset);border:none;box-shadow:0 10px 35px rgba(236,72,153,.28)}
+    .btn.secondary{background:rgba(255,255,255,.04)}
+    .btn:hover{transform:translateY(-2px)}
+    .btn{display:inline-block;color:var(--text);font:700 1rem 'Source Sans 3',Segoe UI,sans-serif;cursor:pointer}
+    .btn:focus-visible,.chip:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+    .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;height:auto;margin:-14px 0 30px}
+    .chip{padding:9px 14px;border-radius:999px;border:1px solid var(--border);background:rgba(14,12,19,.75);font-weight:600}
+    .chip:hover{border-color:rgba(45,226,230,.6)}
+    .chip[aria-current]{color:#1a0b2e;background:#2de2e6;border-color:#2de2e6}
+    .post-by{display:flex;align-items:center;gap:12px;margin-top:18px;font-weight:700;line-height:1.3}
+    .post-by img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #a855f7}
+    .post-by .post-meta{margin-top:2px}
+    .post-follow{margin-top:26px;padding:26px 28px;border-radius:20px;border:1px solid rgba(45,226,230,.35);background:rgba(20,10,32,.92)}
+    .post-follow h2{font-size:1.4rem;line-height:1.2}
+    .post-follow p{margin:6px 0 18px;color:var(--muted)}
+    .post-links{display:flex;flex-wrap:wrap;gap:10px}
     main{min-height:100vh;padding:130px 0 80px}
     .post{max-width:720px;margin:0 auto}
     .post h1{font-size:clamp(2.1rem,6vw,3.4rem);line-height:1.08;letter-spacing:-1px;text-wrap:balance;margin-top:14px}
@@ -359,6 +387,7 @@
 })();
 </script>
 <script src="posts.js"></script>
+<script src="blog/pages.js"></script>
 <script src="blog.js"></script>
 <script src="graffiti.js"></script>
 <script src="spray-sparkles.js"></script>

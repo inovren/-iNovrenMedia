@@ -1,9 +1,10 @@
 /* Draws the blog from posts.js.
    #blog-latest (home page) gets the newest 3 cards, #blog-app (blog.html) gets
-   the full list, or one post when the link has ?post=slug. */
+   the full list, one game (?game=), or one post (?post=slug).
+   .github/build-blog.js reuses this file to make a real page per post in blog/. */
 (function () {
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  var posts = (window.BLOG_POSTS || []).filter(Boolean).sort(function (a, b) {
+  var posts = (window.BLOG_POSTS || []).filter(function (p) { return p && !p.draft; }).sort(function (a, b) {
     return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
   });
 
@@ -16,7 +17,10 @@
     var p = String(d).split('-');
     return p.length === 3 && MONTHS[p[1] - 1] ? MONTHS[p[1] - 1] + ' ' + Number(p[2]) + ', ' + p[0] : esc(d);
   }
-  function link(p) { return 'blog.html?post=' + encodeURIComponent(p.slug); }
+  // Posts with a built page link to it. A brand new one works right away through blog.html.
+  function link(p) {
+    return (window.BLOG_PAGES || []).indexOf(p.slug) > -1 ? 'blog/' + p.slug + '.html' : 'blog.html?post=' + encodeURIComponent(p.slug);
+  }
 
   function card(p, h) {
     var src = p.image || (p.video ? 'https://i.ytimg.com/vi/' + encodeURIComponent(p.video) + '/hqdefault.jpg' : '');
@@ -57,31 +61,62 @@
     return out.join('');
   }
 
+  function postHtml(post) {
+    var media = post.video
+      ? '<div class="post-media"><iframe src="https://www.youtube.com/embed/' + encodeURIComponent(post.video) + '" title="' + esc(post.title) + '" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>'
+      : post.image ? '<div class="post-media"><img src="' + esc(post.image) + '" alt=""></div>' : '';
+    var others = posts.filter(function (p) { return p !== post; });
+    // Same game first, then newest
+    others = others.filter(function (p) { return p.game === post.game; }).concat(others.filter(function (p) { return p.game !== post.game; })).slice(0, 3);
+    return '<article class="post">' +
+      '<a class="post-back" href="blog.html" data-cursor="BACK">&larr; All posts</a>' +
+      '<h1>' + esc(post.title) + '</h1>' +
+      '<div class="post-by"><img src="avatar.jpg" alt="" width="40" height="40"><div><a href="./#about">Ren (iNovren)</a>' +
+      '<p class="post-meta"><a href="blog.html?game=' + encodeURIComponent(post.game) + '">' + esc(post.game) + '</a> / ' + niceDate(post.date) +
+      (post.updated ? ' / Updated ' + niceDate(post.updated) : '') + '</p></div></div>' +
+      media + '<div class="post-body">' + bodyHtml(post.body) + '</div>' +
+      '<aside class="post-follow"><h2>Don\'t lose me</h2><p>No schedule means no reminders. Follow somewhere and you\'ll know when I\'m back.</p><div class="post-links">' +
+      '<a class="btn primary" href="https://www.youtube.com/@iNovren?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a>' +
+      '<a class="btn secondary" href="https://www.twitch.tv/inovren" target="_blank" rel="noopener">Follow on Twitch</a>' +
+      '<button type="button" class="btn secondary" id="copy-link" data-cursor="COPY">Copy link to this post</button></div></aside></article>' +
+      (others.length ? '<div class="latest"><div class="latest-head"><h2>More posts</h2></div><div class="latest-grid">' +
+        others.map(function (p) { return card(p, 'h3'); }).join('') + '</div></div>' : '');
+  }
+
+  function listHtml(game, missing) {
+    var games = posts.map(function (p) { return p.game; }).filter(function (g, i, all) { return all.indexOf(g) === i; });
+    if (games.indexOf(game) < 0) game = '';
+    var shown = game ? posts.filter(function (p) { return p.game === game; }) : posts;
+    function chip(g, label) {
+      return '<a class="chip" href="blog.html' + (g ? '?game=' + encodeURIComponent(g) : '') + '"' + (g === game ? ' aria-current="true"' : '') + ' data-cursor="FILTER">' + esc(label) + '</a>';
+    }
+    return '<h1 class="section-title">Gaming blog</h1>' +
+      '<p class="section-sub">' + (missing ? 'That post doesn\'t exist. I\'m blaming lag. Here are the real ones.' : 'Games I\'m playing, games I regret, and excuses in writing.') + '</p>' +
+      (games.length > 1 ? '<nav class="chips" aria-label="Filter posts by game">' + chip('', 'All') + games.map(function (g) { return chip(g, g); }).join('') + '</nav>' : '') +
+      (posts.length ? '<div class="latest-grid">' + shown.map(function (p) { return card(p, 'h2'); }).join('') + '</div>'
+        : '<p class="section-sub">Posts aren\'t loading right now. Try again in a bit.</p>');
+  }
+
+  if (typeof document === 'undefined') { window.RenBlog = { posts: posts, esc: esc, postHtml: postHtml }; return; }
+
   var latest = document.getElementById('blog-latest');
   if (latest && posts.length) latest.innerHTML = posts.slice(0, 3).map(function (p) { return card(p, 'h3'); }).join('');
 
   var app = document.getElementById('blog-app');
   if (!app) return;
-  var slug = new URLSearchParams(location.search).get('post');
-  var post = slug && posts.filter(function (p) { return p.slug === slug; })[0];
-
-  if (post) {
-    document.title = post.title + ' | iNovren Media';
-    var media = post.video
-      ? '<div class="post-media"><iframe src="https://www.youtube.com/embed/' + encodeURIComponent(post.video) + '" title="' + esc(post.title) + '" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>'
-      : post.image ? '<div class="post-media"><img src="' + esc(post.image) + '" alt=""></div>' : '';
-    var others = posts.filter(function (p) { return p !== post; }).slice(0, 3);
-    app.innerHTML = '<article class="post">' +
-      '<a class="post-back" href="blog.html" data-cursor="BACK">&larr; All posts</a>' +
-      '<h1>' + esc(post.title) + '</h1>' +
-      '<p class="post-meta">' + esc(post.game) + ' / ' + niceDate(post.date) + '</p>' +
-      media + '<div class="post-body">' + bodyHtml(post.body) + '</div></article>' +
-      (others.length ? '<div class="latest"><div class="latest-head"><h2>More posts</h2></div><div class="latest-grid">' +
-        others.map(function (p) { return card(p, 'h3'); }).join('') + '</div></div>' : '');
-  } else {
-    app.innerHTML = '<h1 class="section-title">Gaming blog</h1>' +
-      '<p class="section-sub">' + (slug ? 'That post doesn\'t exist. I\'m blaming lag. Here are the real ones.' : 'Games I\'m playing, games I regret, and excuses in writing.') + '</p>' +
-      (posts.length ? '<div class="latest-grid">' + posts.map(function (p) { return card(p, 'h2'); }).join('') + '</div>'
-        : '<p class="section-sub">Posts aren\'t loading right now. Try again in a bit.</p>');
+  if (!app.hasAttribute('data-built')) {
+    var q = new URLSearchParams(location.search), slug = q.get('post');
+    var post = slug && posts.filter(function (p) { return p.slug === slug; })[0];
+    if (post && link(post).indexOf('blog/') === 0) { location.replace(link(post)); return; }
+    if (post) document.title = post.title + ' | iNovren Media';
+    app.innerHTML = post ? postHtml(post) : listHtml(q.get('game') || '', !!slug);
   }
+  var copy = document.getElementById('copy-link');
+  if (copy) copy.addEventListener('click', function () {
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(location.href.split('#')[0]).then(function () {
+      copy.textContent = 'Copied!';
+      setTimeout(function () { copy.textContent = 'Copy link to this post'; }, 1800);
+    });
+  });
 })();
