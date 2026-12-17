@@ -78,6 +78,7 @@
       '<aside class="post-follow"><h2>Don\'t lose me</h2><p>No schedule means no reminders. Follow somewhere and you\'ll know when I\'m back.</p><div class="post-links">' +
       '<a class="btn primary" href="https://www.youtube.com/@iNovren?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a>' +
       '<a class="btn secondary" href="https://www.twitch.tv/inovren" target="_blank" rel="noopener">Follow on Twitch</a>' +
+      '<a class="btn secondary" href="https://discord.gg/y5MnWJrUVk" target="_blank" rel="noopener" data-cursor="JOIN">Join the Discord</a>' +
       '<button type="button" class="btn secondary" id="copy-link" data-cursor="COPY">Copy link to this post</button></div></aside></article>' +
       (others.length ? '<div class="latest"><div class="latest-head"><h2>More posts</h2></div><div class="latest-grid">' +
         others.map(function (p) { return card(p, 'h3'); }).join('') + '</div></div>' : '');

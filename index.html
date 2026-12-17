@@ -415,12 +415,10 @@
       <button type="button" class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links" data-cursor="MENU"><span></span><span></span><span></span></button>
       <ul id="nav-links">
         <li><a href="#home">Home</a></li>
-        <li><a href="#content">Content</a></li>
         <li><a href="#watch">Watch</a></li>
         <li><a href="#blog">Blog</a></li>
         <li><a href="#voice-acting">Voice Acting</a></li>
         <li><a href="#about">About</a></li>
-        <li><a href="#stats">Stats</a></li>
         <li><a href="#game">Arcade</a></li>
         <li><a href="#contact" class="nav-cta">Contact</a></li>
       </ul>
@@ -443,7 +441,7 @@
         <a href="https://www.youtube.com/@iNovren" target="_blank" rel="noopener"><span class="dot" style="background:#ef4444"></span>YouTube</a>
         <a href="https://www.twitch.tv/inovren" target="_blank" rel="noopener"><span class="dot" style="background:#a855f7"></span>Twitch</a>
         <a href="https://www.youtube.com/@RenAndCoCrew" target="_blank" rel="noopener"><span class="dot" style="background:#2de2e6"></span>Ren &amp; Co</a>
-        <button type="button" id="copy-discord" data-cursor="COPY" title="Copy Discord username"><span class="dot" style="background:#5865f2"></span>Discord: inovren</button>
+        <a href="https://discord.gg/y5MnWJrUVk" target="_blank" rel="noopener" data-cursor="JOIN"><span class="dot" style="background:#5865f2"></span>Join the Discord</a>
       </div>
     </div>
     <div class="palms" aria-hidden="true">
@@ -561,6 +559,19 @@
         <a href="blog.html">See all posts &rarr;</a>
       </div>
       <div class="latest-grid" id="blog-latest"><a href="blog.html">Read the blog &rarr;</a></div>
+    </div>
+  </section>
+
+  <section id="play">
+    <div class="container">
+      <h2 class="section-title">Play with Ren</h2>
+      <p class="section-sub">No tryouts, no skill check. Have you seen me play?</p>
+      <div class="cards">
+        <article class="card"><div class="stat-num">1</div><h3>Join the Discord</h3><p>It's called NOVREN.exe. Clips, Minecraft, squad-ups, and new videos.</p></article>
+        <article class="card"><div class="stat-num">2</div><h3>Say what you play</h3><p>Drop your games in chat so people know who to squad up with.</p></article>
+        <article class="card"><div class="stat-num">3</div><h3>Hop in a call</h3><p>Play a round or just hang out and talk. Losing is included.</p></article>
+      </div>
+      <div class="va-cta"><a class="btn primary" href="https://discord.gg/y5MnWJrUVk" target="_blank" rel="noopener" data-cursor="JOIN">Join the Discord</a></div>
     </div>
   </section>
 
@@ -690,7 +701,7 @@
       </a>
     </div>
     <div class="footer-links" role="navigation" aria-label="Footer">
-      <a href="#watch">Watch</a><a href="blog.html">Blog</a><a href="#voice-acting">Voice Acting</a><a href="#about">About</a><a href="#game">Arcade</a><a href="#contact">Contact</a><a href="https://www.youtube.com/@RenAndCoCrew" target="_blank" rel="noopener">Ren &amp; Co</a>
+      <a href="#watch">Watch</a><a href="blog.html">Blog</a><a href="#voice-acting">Voice Acting</a><a href="#about">About</a><a href="#game">Arcade</a><a href="#contact">Contact</a><a href="https://discord.gg/y5MnWJrUVk" target="_blank" rel="noopener">Discord</a><a href="https://www.youtube.com/@RenAndCoCrew" target="_blank" rel="noopener">Ren &amp; Co</a>
     </div>
     © 2026 iNovren Media. Made by Ren, with too many tabs open. <span style="opacity:.6">(Psst: &uarr; &uarr; &darr; &darr; &larr; &rarr; &larr; &rarr; B A)</span>
   </div>
@@ -963,19 +974,6 @@
   }
   logo.addEventListener('mouseenter', run); logo.addEventListener('focus', run);
   setTimeout(run, 900);   // one decode right after the intro
-})();
-</script>
-<script>
-(function(){
-  var b = document.getElementById('copy-discord'); if(!b) return;
-  var label = b.lastChild;
-  b.addEventListener('click', function(){
-    if(!navigator.clipboard) return;
-    navigator.clipboard.writeText('inovren').then(function(){
-      label.textContent = 'Copied! Add me on Discord';
-      setTimeout(function(){ label.textContent = 'Discord: inovren'; }, 1800);
-    });
-  });
 })();
 </script>
 <script src="posts.js"></script>
