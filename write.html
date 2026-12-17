@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Write a post | iNovren Media</title>
+  <link rel="icon" type="image/jpeg" href="avatar.jpg">
+  <link rel="stylesheet" href="blog.css">
+  <!-- The writing page. It holds no passwords: it hands the finished post to GitHub, and only the repo owner can save it there. -->
+  <style>
+    html{color-scheme:dark;background:#0c0a10}
+    body{overflow-x:visible}
+    .pub .btn{vertical-align:middle}
+    .w-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--border);background:#0e0c13}
+    .w-top h1{font-size:1.3rem;margin-right:auto}
+    .w-top a{color:var(--blue);font-weight:700}
+    .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;max-width:1500px;margin:0 auto;padding:22px 20px 60px;min-height:0}
+    .w-form{display:grid;gap:16px;align-content:start}
+    .w label,.w .lab{display:block;font-weight:700;margin-bottom:5px}
+    .w small{color:var(--muted);font-weight:400}
+    .w input,.w textarea,.w select,.w-top select{width:100%;padding:11px 13px;border-radius:10px;border:1px solid rgba(139,92,246,.5);background:#15111f;color:var(--text);font:1rem/1.5 'Source Sans 3',Segoe UI,sans-serif}
+    .w-top select{width:auto;max-width:230px}
+    .w textarea{min-height:440px;resize:vertical;font-size:1.08rem;line-height:1.6}
+    .w ::placeholder{color:#9a90bd}
+    .w input:focus-visible,.w textarea:focus-visible,select:focus-visible,.tb button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .tb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+    .tb button,.w-top button{padding:9px 13px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text);font:600 .95rem 'Source Sans 3',Segoe UI,sans-serif;cursor:pointer}
+    .tb button:hover,.w-top button:hover{border-color:#2de2e6}
+    .pub{padding:20px;border-radius:16px;border:1px solid rgba(45,226,230,.4);background:#15111f}
+    .pub h2{font-size:1.25rem;margin-bottom:6px}
+    .pub ol,.pub ul{padding-left:20px;display:grid;gap:8px;margin:8px 0 14px}
+    .pub .fix{color:#ffc9a3}
+    .pub a:not(.btn){color:var(--blue);text-decoration:underline}
+    .w-side{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;border-radius:18px;border:1px solid var(--border);padding:20px;background:#0e0c13}
+    .w-side .post h1{font-size:2.1rem}
+    .w-side .post-follow,.w-side .latest,.w-side .post-back{display:none}
+    .w-side .lab{color:var(--muted)}
+    .w-side .post-card{max-width:300px;margin-bottom:28px}
+    .w-side a{pointer-events:none}
+    #msg{min-height:1.5em;color:#2de2e6;font-weight:600}
+    @media(max-width:900px){.w{grid-template-columns:minmax(0,1fr)}.w-side{position:static;max-height:none}}
+  </style>
+</head>
+<body>
+<div class="w-top">
+  <h1>Write a post</h1>
+  <span id="msg" role="status"></span>
+  <select id="open" aria-label="Open a post you already have"><option value="">Open a post...</option></select>
+  <button type="button" id="new">New post</button>
+  <a href="blog.html">See the blog</a>
+</div>
+<div class="w">
+  <form class="w-form" id="form" onsubmit="return false">
+    <div><label for="kind">Need a starting point?</label>
+      <select id="kind"><option value="">Blank page</option><option value="worth">Is this game worth playing?</option><option value="video">Story behind a video</option><option value="how">How I did something in a game</option><option value="fail">A fail story</option></select></div>
+    <div><label for="title">Title <small>(put the game's name in it)</small></label><input id="title" maxlength="120" autocomplete="off"></div>
+    <div class="two">
+      <div><label for="game">Game or topic</label><input id="game" list="games" maxlength="40" autocomplete="off"><datalist id="games"></datalist></div>
+      <div><label for="date">Date</label><input id="date" type="date"></div>
+    </div>
+    <div><label for="blurb">One-line summary <small>(shows on the card and in Discord)</small></label><input id="blurb" maxlength="160" autocomplete="off"></div>
+    <div><label for="video">YouTube video <small>(optional, paste the link)</small></label><input id="video" autocomplete="off"></div>
+    <div>
+      <label for="body">Your post</label>
+      <div class="tb" role="toolbar" aria-label="Formatting">
+        <button type="button" data-do="h">Heading</button><button type="button" data-do="b">Bold</button><button type="button" data-do="l">List</button><button type="button" data-do="a">Link</button><button type="button" data-do="p">Add picture</button>
+        <input type="file" id="pic" accept="image/*" hidden>
+      </div>
+      <textarea id="body" placeholder="Write like you're telling a friend on a call. Leave an empty line between paragraphs."></textarea>
+      <small><span id="count">0 words</span>. Saved in this browser as you type.</small>
+    </div>
+    <section class="pub" aria-live="polite"><h2>Publish</h2><div id="pub"></div></section>
+  </form>
+  <aside class="w-side" aria-label="Preview"><span class="lab">On the blog page</span><div id="pcard"></div><span class="lab">The post</span><div id="ppost"></div></aside>
+</div>
+<script src="posts.js"></script>
+<script src="blog/pages.js"></script>
+<script src="blog.js"></script>
+<script>
+(function () {
+  var REPO = 'inovren/-iNovrenMedia', GH = 'https://github.com/' + REPO, SITE = 'https://inovren.github.io/-iNovrenMedia/', KEY = 'ren-post-draft', MAX_URL = 7000;
+  var B = window.RenBlog, $ = function (id) { return document.getElementById(id); }, F = ['title', 'game', 'date', 'blurb', 'video', 'body'];
+  var editing = null, pics = {};   // editing: the post being changed. pics: new pictures this visit, file name -> preview link
+  var KINDS = {
+    worth: ['Is [game] worth playing?', 'TODO: Yes, no, or only with friends? Say it in the first sentence.\n\n## What you actually do\n\nTODO: Explain it like your friend has never heard of it.\n\n## The best part\n\nTODO: One moment that made you laugh or yell.\n\n## What annoyed me\n\nTODO\n\n## Who should play it\n\nTODO'],
+    video: ['What happened when we played [game]', 'TODO: What was the plan, and how fast did it fall apart?\n\n## The part I cut\n\nTODO: Something that didn\'t make the video.\n\n## My favorite moment\n\nTODO\n\n## Would I do it again?\n\nTODO'],
+    how: ['How to [do the thing] in [game]', 'TODO: The short answer first, in one or two sentences.\n\n## What you need\n\n- TODO\n\n## Steps\n\n- TODO\n- TODO\n\n## Where I got stuck\n\nTODO: This is the part other guides skip.'],
+    fail: ['How I lost [something] in [game]', 'TODO: Start right before it goes wrong.\n\n## What I was trying to do\n\nTODO\n\n## What actually happened\n\nTODO\n\n## What I learned\n\nTODO: Or nothing. That works too.']
+  };
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function slugify(t) { return t.toLowerCase().replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, ''); }
+  function videoId(v) { v = v.trim(); var m = v.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/) || v.match(/^([\w-]{11})$/); return m ? m[1] : ''; }
+  function say(t) { $('msg').textContent = t; clearTimeout(say.t); say.t = setTimeout(function () { $('msg').textContent = ''; }, 4000); }
+
+  function post() {
+    var p = { slug: editing ? editing.slug : slugify($('title').value), image: editing && editing.image || '' };
+    F.forEach(function (k) { p[k] = $(k).value.trim(); });
+    p.video = videoId(p.video);
+    if (editing && !editing.draft && today() !== p.date) p.updated = today();
+    return p;
+  }
+  function used() { return Object.keys(pics).filter(function (n) { return $('body').value.indexOf('images/' + n) > -1; }); }
+
+  function draw() {
+    var p = post(), show = Object.assign({}, p, { title: p.title || 'Your title', game: p.game || 'Game', blurb: p.blurb || 'Your one-line summary' });
+    $('pcard').innerHTML = B.card(show, 'h3'); $('ppost').innerHTML = B.postHtml(show);
+    [].forEach.call($('ppost').querySelectorAll('img'), function (i) { var n = (i.getAttribute('src') || '').replace('images/', ''); if (pics[n]) i.src = pics[n]; });
+    var words = (p.body.match(/\S+/g) || []).length; $('count').textContent = words + (words === 1 ? ' word' : ' words');
+
+    var fix = [];
+    if (!p.title) fix.push('Add a title'); else if (!p.slug) fix.push('Use some letters or numbers in the title');
+    if (/\[|\]/.test(p.title)) fix.push('Fill in the [brackets] in the title');
+    if (!p.game) fix.push('Add the game or topic');
+    if (!p.date) fix.push('Pick a date');
+    if (!p.blurb || /TODO/.test(p.blurb)) fix.push('Write the one-line summary');
+    if ($('video').value.trim() && !p.video) fix.push('That YouTube link doesn\'t look right');
+    if (!p.body) fix.push('Write the post'); else if (/TODO/.test(p.body)) fix.push('Replace every TODO with your own words');
+    if (!editing && (window.BLOG_PAGES || []).indexOf(p.slug) > -1) fix.push('You already have a post with this title');
+    if (fix.length) { $('pub').innerHTML = '<p>Before it can go up:</p><ul class="fix">' + fix.map(function (f) { return '<li>' + B.esc(f) + '</li>'; }).join('') + '</ul>'; return; }
+
+    var text = B.format(p), name = p.slug + '.md', n = used(), steps = [];
+    var url = editing ? GH + '/edit/main/posts/' + name : GH + '/new/main?filename=' + encodeURIComponent('posts/' + name), full = url + '&value=' + encodeURIComponent(text);
+    var paste = !!editing || full.length > MAX_URL;
+    if (n.length) steps.push('<a href="' + GH + '/upload/main/images" target="_blank" rel="noopener">Open the picture upload page</a>, drag in <strong>' + n.map(B.esc).join(', ') + '</strong> from your Downloads folder, then press <strong>Commit changes</strong>.');
+    steps.push('<a class="btn primary" id="go" href="' + B.esc(paste ? url : full) + '" target="_blank" rel="noopener">' + (paste ? 'Copy post and open GitHub' : 'Open in GitHub') + '</a>');
+    if (paste) steps.push(editing ? 'Click inside the text there, press <strong>Ctrl+A</strong>, then <strong>Ctrl+V</strong>.' : 'Click in the big empty box there and press <strong>Ctrl+V</strong>.');
+    steps.push('Press the green <strong>Commit changes</strong> button, then press it again in the box that pops up.');
+    $('pub').innerHTML = '<ol><li>' + steps.join('</li><li>') + '</li></ol><p>About two minutes later it\'s live at <a href="' + SITE + 'blog/' + p.slug + '.html" target="_blank" rel="noopener">its own page</a>.</p>';
+    if (paste) $('go').addEventListener('click', function () { if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { say('Copied. Paste it in GitHub.'); }); });
+  }
+  function save() { try { var s = { editing: editing }; F.forEach(function (k) { s[k] = $(k).value; }); localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  function changed() { save(); draw(); }
+  function fill(s, ed) { editing = ed || null; F.forEach(function (k) { $(k).value = s[k] || ''; }); if (!$('date').value) $('date').value = today(); changed(); }
+  function busy() { return $('title').value.trim() || $('body').value.trim(); }
+
+  F.forEach(function (k) { $(k).addEventListener('input', changed); });
+  $('new').addEventListener('click', function () { if (busy() && !confirm('Clear this page and start a new post?')) return; $('kind').value = ''; fill({}); $('title').focus(); });
+  $('kind').addEventListener('change', function () {
+    var k = KINDS[this.value]; if (!k) return;
+    if ($('body').value.trim() && !confirm('Replace what you wrote with this starting point?')) { this.value = ''; return; }
+    if (!$('title').value.trim()) $('title').value = k[0]; $('body').value = k[1]; changed();
+  });
+
+  // Toolbar
+  function put(before, after, sample) {
+    var t = $('body'), a = t.selectionStart, b = t.selectionEnd, mid = t.value.slice(a, b) || sample;
+    t.focus(); t.setRangeText(before + mid + after, a, b, 'end'); t.setSelectionRange(a + before.length, a + before.length + mid.length); changed();
+  }
+  function lead() { var v = $('body').value.slice(0, $('body').selectionStart); return !v || /\n\n$/.test(v) ? '' : /\n$/.test(v) ? '\n' : '\n\n'; }
+  document.querySelector('.tb').addEventListener('click', function (e) {
+    var d = e.target.getAttribute('data-do');
+    if (d === 'h') put(lead() + '## ', '\n\n', 'Heading');
+    if (d === 'b') put('**', '**', 'bold words');
+    if (d === 'l') put(lead() + '- ', '\n', 'First thing');
+    if (d === 'a') put('[', '](https://)', 'link words');
+    if (d === 'p') $('pic').click();
+  });
+  // Pictures: shrink, clean up the name, save a copy to Downloads for the upload step
+  $('pic').addEventListener('change', function () {
+    var file = this.files[0]; this.value = ''; if (!file) return;
+    var img = new Image(), src = URL.createObjectURL(file);
+    img.onerror = function () { say('That file isn\'t a picture I can open.'); };
+    img.onload = function () {
+      var k = Math.min(1, 1600 / img.naturalWidth), c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      var x = c.getContext('2d'); x.fillStyle = '#0e0c13'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(src);
+      c.toBlob(function (blob) {
+        var name = (slugify(file.name.replace(/\.[^.]*$/, '')) || 'picture') + '-' + Date.now().toString(36).slice(-4) + '.jpg';
+        pics[name] = URL.createObjectURL(blob);
+        var a = document.createElement('a'); a.href = pics[name]; a.download = name; a.click();
+        put(lead() + '![', '](images/' + name + ')\n\n', 'what the picture shows'); say('Saved ' + name + ' to your Downloads.');
+      }, 'image/jpeg', 0.85);
+    };
+    img.src = src;
+  });
+
+  // Open a post that's already on GitHub
+  fetch('https://api.github.com/repos/' + REPO + '/contents/posts').then(function (r) { return r.ok ? r.json() : []; }).then(function (files) {
+    files.forEach(function (f) {
+      if (!/\.md$/.test(f.name)) return; var s = f.name.slice(0, -3), o = document.createElement('option');
+      o.value = f.download_url; o.textContent = s.replace(/-/g, ' ') + ((window.BLOG_PAGES || []).indexOf(s) < 0 ? ' (draft)' : ''); o.dataset.slug = s; $('open').appendChild(o);
+    });
+  }).catch(function () {});
+  $('open').addEventListener('change', function () {
+    var o = this.options[this.selectedIndex], url = o.value, slug = o.dataset.slug; this.value = ''; if (!url) return;
+    if (busy() && !confirm('Open this post? It replaces what\'s on the page now.')) return;
+    fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+      var p = B.parse(t, slug); $('kind').value = ''; if (p.draft) p.date = today(); fill(p, { slug: slug, draft: p.draft, image: p.image || '' }); say('Opened.');
+    }).catch(function () { say('Couldn\'t open that post. Try again in a bit.'); });
+  });
+
+  B.posts.map(function (p) { return p.game; }).filter(function (g, i, a) { return a.indexOf(g) === i; }).forEach(function (g) { var o = document.createElement('option'); o.value = g; $('games').appendChild(o); });
+  var old = null; try { old = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  fill(old || {}, old && old.editing);
+})();
+</script>
+</body>
+</html>

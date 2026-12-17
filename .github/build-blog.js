@@ -1,5 +1,5 @@
-/* Turns posts.js into one real page per post (blog/<slug>.html), plus feed.xml and sitemap.xml.
-   GitHub runs this by itself when posts.js changes (see workflows/blog.yml).
+/* Turns the files in posts/ into posts.js, one real page per post (blog/<slug>.html), feed.xml and sitemap.xml.
+   GitHub runs this by itself when a post changes (see workflows/blog.yml).
    Real pages are what let Discord, X and Google see each post's title and picture. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..'), SITE = 'https://inovren.github.io/-iNovrenMedia/';
@@ -8,14 +8,16 @@ const write = (f, t) => fs.writeFileSync(path.join(ROOT, f), t);
 
 const ctx = { window: {} };
 vm.createContext(ctx);
-vm.runInContext(read('posts.js'), ctx, { filename: 'posts.js' });
-const live = ctx.window.BLOG_POSTS.filter(p => p && !p.draft), slugs = live.map(p => p.slug);
-live.forEach((p, i) => {
-  if (!/^[a-z0-9-]+$/.test(p.slug || '')) throw new Error(`Post "${p.title}": slug can only use lowercase letters, numbers and dashes.`);
-  if (slugs.indexOf(p.slug) !== i) throw new Error(`Two posts use the slug "${p.slug}".`);
+vm.runInContext(read('blog.js'), ctx, { filename: 'blog.js' });
+const live = fs.readdirSync(path.join(ROOT, 'posts')).filter(f => f.endsWith('.md')).sort()
+  .map(f => ctx.window.RenBlog.parse(read('posts/' + f), f.slice(0, -3))).filter(p => !p.draft);
+const slugs = live.map(p => p.slug);
+live.forEach(p => {
+  if (!/^[a-z0-9-]+$/.test(p.slug || '')) throw new Error(`posts/${p.slug}.md: the file name can only use lowercase letters, numbers and dashes.`);
   for (const d of [p.date, p.updated]) if (d && (!/^\d{4}-\d\d-\d\d$/.test(d) || isNaN(new Date(d)))) throw new Error(`Post "${p.title}": "${d}" should look like 2026-12-31.`);
   for (const k of ['title', 'date', 'game', 'blurb']) if (!p[k]) throw new Error(`Post "${p.slug}" is missing its ${k}.`);
 });
+ctx.window.BLOG_POSTS = live;
 ctx.window.BLOG_PAGES = slugs;
 vm.runInContext(read('blog.js'), ctx, { filename: 'blog.js' });
 const { posts, esc, postHtml } = ctx.window.RenBlog;
@@ -55,6 +57,7 @@ function swap(html, find, put) {
     h = swap(h, /\s*<noscript>.*?<\/noscript>/, '');
     write(`blog/${p.slug}.html`, h);
   }
+  write('posts.js', `/* Made by .github/build-blog.js from the files in posts/. Don't edit. */\nwindow.BLOG_POSTS = ${JSON.stringify(posts, null, 2)};\n`);
   write('blog/pages.js', `/* Made by .github/build-blog.js. Don't edit. */\nwindow.BLOG_PAGES = ${JSON.stringify(slugs)};\n`);
   write('feed.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>

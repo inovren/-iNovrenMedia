@@ -1,9 +1,9 @@
-# When posts.js changes, rebuild the post pages, feed and sitemap, then save them.
+# When a post changes, rebuild the post pages, feed and sitemap, then save them.
 name: Build blog
 on:
   push:
     branches: [main]
-    paths: [posts.js, blog.js, blog.html, .github/build-blog.js]
+    paths: ['posts/**', blog.js, blog.html, .github/build-blog.js]
   workflow_dispatch:
 permissions:
   contents: write
@@ -19,7 +19,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add blog feed.xml sitemap.xml
+          git add posts.js blog feed.xml sitemap.xml
           git diff --cached --quiet && exit 0
           git -c user.name="blog-builder" -c user.email="github-actions[bot]@users.noreply.github.com" commit -m "Rebuild blog pages"
           git push

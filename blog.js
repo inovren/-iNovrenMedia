@@ -1,4 +1,4 @@
-/* Draws the blog from posts.js.
+/* Draws the blog from posts.js (made from the files in posts/).
    #blog-latest (home page) gets the newest 3 cards, #blog-app (blog.html) gets
    the full list, one game (?game=), or one post (?post=slug).
    .github/build-blog.js reuses this file to make a real page per post in blog/. */
@@ -98,7 +98,24 @@
         : '<p class="section-sub">Posts aren\'t loading right now. Try again in a bit.</p>');
   }
 
-  if (typeof document === 'undefined') { window.RenBlog = { posts: posts, esc: esc, postHtml: postHtml }; return; }
+  // A post file: "name: value" lines between two --- lines, then the post itself
+  function parse(text, slug) {
+    var m = String(text).replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+    if (!m) throw new Error(slug + '.md needs to start with the --- details block.');
+    var p = { slug: slug };
+    m[1].split('\n').forEach(function (l) { var c = l.indexOf(':'); if (c > 0) p[l.slice(0, c).trim()] = l.slice(c + 1).trim(); });
+    p.draft = p.draft === 'true';
+    p.body = m[2].trim();
+    return p;
+  }
+  function format(p) {
+    return '---\n' + ['title', 'date', 'updated', 'game', 'blurb', 'video', 'image', 'draft'].filter(function (k) { return p[k]; }).map(function (k) {
+      return k + ': ' + String(p[k]).replace(/\s+/g, ' ').trim();
+    }).join('\n') + '\n---\n\n' + p.body.trim() + '\n';
+  }
+
+  window.RenBlog = { posts: posts, esc: esc, postHtml: postHtml, card: card, parse: parse, format: format };
+  if (typeof document === 'undefined') return;
 
   var latest = document.getElementById('blog-latest');
   if (latest && posts.length) latest.innerHTML = posts.slice(0, 3).map(function (p) { return card(p, 'h3'); }).join('');
