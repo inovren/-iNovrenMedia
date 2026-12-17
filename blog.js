@@ -71,7 +71,7 @@
     return '<article class="post">' +
       '<a class="post-back" href="blog.html" data-cursor="BACK">&larr; All posts</a>' +
       '<h1>' + esc(post.title) + '</h1>' +
-      '<div class="post-by"><img src="avatar.jpg" alt="" width="40" height="40"><div><a href="./#about">Ren (iNovren)</a>' +
+      '<div class="post-by"><img src="avatar.jpg" alt="" width="40" height="40"><div><a href="./#about">iNovren</a>' +
       '<p class="post-meta"><a href="blog.html?game=' + encodeURIComponent(post.game) + '">' + esc(post.game) + '</a> / ' + niceDate(post.date) +
       (post.updated ? ' / Updated ' + niceDate(post.updated) : '') + '</p></div></div>' +
       media + '<div class="post-body">' + bodyHtml(post.body) + '</div>' +

@@ -75,22 +75,6 @@
     c.strokeStyle = 'rgba(' + BLUE + ',.28)'; c.lineWidth = 3; c.strokeText(text, -2, -2);   // blue marker re-trace
     c.restore();
   }
-  // Sharp "wildstyle" R: angular letter with marker shading and a thin red highlight line
-  function sharpR(c, x, y, s, rot) {
-    var p = [[0,0],[0.62,0],[0.86,0.18],[0.78,0.44],[0.56,0.52],[0.92,1],[0.62,1],[0.36,0.6],[0.28,0.6],[0.28,1],[0,1]];
-    var hole = [[0.28,0.2],[0.54,0.2],[0.6,0.3],[0.52,0.4],[0.28,0.4]];
-    c.save(); c.translate(x, y); c.rotate(rot); c.scale(s * 0.8, s);
-    function path(pts) { c.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath(); }
-    c.beginPath(); path(p); path(hole.slice().reverse());
-    c.fillStyle = 'rgba(160,160,175,.10)'; c.fill('evenodd');
-    c.lineJoin = 'miter'; c.lineWidth = 6 / s; c.strokeStyle = 'rgba(' + WHITE + ',.30)'; c.stroke();
-    // shading strokes along the left edges
-    c.strokeStyle = 'rgba(' + WHITE + ',.10)'; c.lineWidth = 14 / s;
-    c.beginPath(); c.moveTo(0.06, 0.08); c.lineTo(0.06, 0.94); c.stroke();
-    c.strokeStyle = 'rgba(' + RED + ',.55)'; c.lineWidth = 1.6 / s;
-    c.beginPath(); c.moveTo(0.3, 0.45); c.lineTo(0.7, 0.47); c.stroke();
-    c.restore();
-  }
   // Red marker block with a black city skyline on top (sketchbook doodle)
   function skyline(c, x, y, w, h) {
     c.fillStyle = 'rgba(' + RED + ',.20)'; c.fillRect(x, y, w, h);
@@ -161,8 +145,8 @@
     [[180, 160, 300, CYAN], [760, 300, 260, PURPLE], [320, 700, 280, PURPLE], [820, 820, 220, CYAN], [560, 520, 200, PINK]].forEach(function (b) {
       sprayCloud(c, b[0], b[1], b[2], b[3], 2600, 0.12);
     });
-    tag(c, 'REN', 260, 200, 130, -0.12, CYAN, PURPLE);
-    tag(c, '&CO', 720, 650, 90, 0.08, WHITE, CYAN);
+    tag(c, 'GG', 260, 200, 130, -0.12, CYAN, PURPLE);
+    tag(c, '1UP', 720, 650, 90, 0.08, WHITE, CYAN);
     drips(c, 760, 360, 180, PURPLE, 4);
     [[620, 120, 16], [110, 480, 12], [900, 470, 18], [450, 880, 14], [60, 900, 10], [500, 330, 9]].forEach(function (p, i) {
       sparkle(c, p[0], p[1], p[2], i % 2 ? CYAN : WHITE, 0.45);
@@ -172,8 +156,7 @@
     c.strokeStyle = 'rgba(' + PINK + ',.25)'; c.lineWidth = 3; c.lineCap = 'round';
     [[940, 620], [380, 470]].forEach(function (p) { c.beginPath(); c.moveTo(p[0] - 9, p[1] - 9); c.lineTo(p[0] + 9, p[1] + 9); c.moveTo(p[0] + 9, p[1] - 9); c.lineTo(p[0] - 9, p[1] + 9); c.stroke(); });
     // sketchbook / street pieces in the extra space of the bigger tile
-    throwUp(c, 'REN', 1200, 330, 110, -0.06);
-    sharpR(c, 1120, 640, 230, 0.12);
+    throwUp(c, 'LAG', 1200, 330, 110, -0.06);
     skyline(c, 220, 1080, 300, 150);
     scribble(c, 'one more round', 780, 1110, 34, -0.07, BLUE);
     scribble(c, 'probably losing', 1180, 1250, 30, 0.05, RED);
