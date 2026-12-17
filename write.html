@@ -4,10 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
+  <!-- This page may only talk to this site and GitHub, so a saved key can't be sent anywhere else -->
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://api.github.com https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Write a post | iNovren Media</title>
   <link rel="icon" type="image/jpeg" href="avatar.jpg">
   <link rel="stylesheet" href="blog.css?v=7543eb">
-  <!-- The writing page. It holds no passwords: it hands the finished post to GitHub, and only the repo owner can save it there. -->
+  <!-- The writing page. No key is stored in this file. Publish uses the owner's own GitHub key, kept only in their browser. -->
   <style>
     html{color-scheme:dark;background:#0c0a10}
     body{overflow-x:visible}
@@ -32,6 +34,14 @@
     .pub h2{font-size:1.25rem;margin-bottom:6px}
     .pub ol,.pub ul{padding-left:20px;display:grid;gap:8px;margin:8px 0 14px}
     .pub .fix{color:#ffc9a3}
+    .pub details{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+    .pub summary{cursor:pointer;font-weight:700}
+    .pub .row{display:flex;gap:10px;margin-top:10px}
+    .pub button.btn:disabled{opacity:.55;cursor:wait}
+    .pub .plain{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer}
+    #stat{margin-top:12px;font-weight:600}
+    #stat.bad{color:#ffc9a3}
+    #stat.good{color:#2de2e6}
     .pub a:not(.btn){color:var(--blue);text-decoration:underline}
     .w-side{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;border-radius:18px;border:1px solid var(--border);padding:20px;background:#0e0c13}
     .w-side .post h1{font-size:2.1rem}
@@ -71,7 +81,19 @@
       <textarea id="body" placeholder="Write like you're telling a friend on a call. Leave an empty line between paragraphs."></textarea>
       <small><span id="count">0 words</span>. Saved in this browser as you type.</small>
     </div>
-    <section class="pub" aria-live="polite"><h2>Publish</h2><div id="pub"></div></section>
+    <section class="pub"><h2>Publish</h2><div id="pub"></div><p id="stat" role="status"></p>
+      <details id="link"><summary>Publish right from this page (one-time setup)</summary>
+        <ol>
+          <li><a href="https://github.com/settings/personal-access-tokens/new?name=iNovren+blog+writer&amp;description=Publishes+blog+posts+from+write.html&amp;target_name=inovren&amp;expires_in=90&amp;contents=write" target="_blank" rel="noopener">Make a key on GitHub</a>. The name and permission are already filled in.</li>
+          <li>Under <strong>Repository access</strong>, choose <strong>Only select repositories</strong>, then pick <strong>-iNovrenMedia</strong>.</li>
+          <li>Press <strong>Generate token</strong>, copy it, and paste it here.</li>
+        </ol>
+        <label for="key">GitHub key</label>
+        <div class="row"><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..."><button type="button" class="btn primary" id="connect">Connect</button></div>
+        <p><small>It's saved only in this browser. Use your own computer, and never paste the key in a chat or on stream.</small></p>
+      </details>
+      <p id="linked" hidden><small>Connected to GitHub in this browser.</small> <button type="button" class="plain" id="forget">Disconnect</button></p>
+    </section>
   </form>
   <aside class="w-side" aria-label="Preview"><span class="lab">On the blog page</span><div id="pcard"></div><span class="lab">The post</span><div id="ppost"></div></aside>
 </div>
@@ -80,9 +102,9 @@
 <script src="blog.js?v=7543eb"></script>
 <script>
 (function () {
-  var REPO = 'inovren/-iNovrenMedia', GH = 'https://github.com/' + REPO, SITE = 'https://inovren.github.io/-iNovrenMedia/', KEY = 'ren-post-draft', MAX_URL = 7000;
+  var REPO = 'inovren/-iNovrenMedia', GH = 'https://github.com/' + REPO, SITE = 'https://inovren.github.io/-iNovrenMedia/', KEY = 'ren-post-draft', MAX_URL = 7000, TOKEN = 'ren-github-key', API = 'https://api.github.com/repos/' + REPO + '/';
   var B = window.RenBlog, $ = function (id) { return document.getElementById(id); }, F = ['title', 'game', 'date', 'blurb', 'video', 'body'];
-  var editing = null, pics = {};   // editing: the post being changed. pics: new pictures this visit, file name -> preview link
+  var editing = null, pics = {}, blobs = {}, busyNow = false;   // editing: the post being changed. pics, blobs: new pictures this visit, by file name
   var KINDS = {
     worth: ['Is [game] worth playing?', 'TODO: Yes, no, or only with friends? Say it in the first sentence.\n\n## What you actually do\n\nTODO: Explain it like your friend has never heard of it.\n\n## The best part\n\nTODO: One moment that made you laugh or yell.\n\n## What annoyed me\n\nTODO\n\n## Who should play it\n\nTODO'],
     video: ['What happened when we played [game]', 'TODO: What was the plan, and how fast did it fall apart?\n\n## The part I cut\n\nTODO: Something that didn\'t make the video.\n\n## My favorite moment\n\nTODO\n\n## Would I do it again?\n\nTODO'],
@@ -90,7 +112,7 @@
     fail: ['How I lost [something] in [game]', 'TODO: Start right before it goes wrong.\n\n## What I was trying to do\n\nTODO\n\n## What actually happened\n\nTODO\n\n## What I learned\n\nTODO: Or nothing. That works too.']
   };
   function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-  function slugify(t) { return t.toLowerCase().replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, ''); }
+  function slugify(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, ''); }
   function videoId(v) { v = v.trim(); var m = v.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/) || v.match(/^([\w-]{11})$/); return m ? m[1] : ''; }
   function say(t) { $('msg').textContent = t; clearTimeout(say.t); say.t = setTimeout(function () { $('msg').textContent = ''; }, 4000); }
 
@@ -101,6 +123,7 @@
     if (editing && !editing.draft && today() !== p.date) p.updated = today();
     return p;
   }
+  function key() { try { return localStorage.getItem(TOKEN) || ''; } catch (e) { return ''; } }
   function used() { return Object.keys(pics).filter(function (n) { return $('body').value.indexOf('images/' + n) > -1; }); }
 
   function draw() {
@@ -120,6 +143,11 @@
     if (!editing && (window.BLOG_PAGES || []).indexOf(p.slug) > -1) fix.push('You already have a post with this title');
     if (fix.length) { $('pub').innerHTML = '<p>Before it can go up:</p><ul class="fix">' + fix.map(function (f) { return '<li>' + B.esc(f) + '</li>'; }).join('') + '</ul>'; return; }
 
+    if (key()) {
+      $('pub').innerHTML = '<button type="button" class="btn primary" id="send">' + (editing && !editing.draft ? 'Update this post' : 'Publish this post') + '</button>';
+      $('send').disabled = busyNow; $('send').addEventListener('click', function () { publish(p); });
+      return;
+    }
     var text = B.format(p), name = p.slug + '.md', n = used(), steps = [];
     var url = editing ? GH + '/edit/main/posts/' + name : GH + '/new/main?filename=' + encodeURIComponent('posts/' + name), full = url + '&value=' + encodeURIComponent(text);
     var paste = !!editing || full.length > MAX_URL;
@@ -130,6 +158,71 @@
     $('pub').innerHTML = '<ol><li>' + steps.join('</li><li>') + '</li></ol><p>About two minutes later it\'s live at <a href="' + SITE + 'blog/' + p.slug + '.html" target="_blank" rel="noopener">its own page</a>.</p>';
     if (paste) $('go').addEventListener('click', function () { if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { say('Copied. Paste it in GitHub.'); }); });
   }
+  // --- Publishing straight from this page ---
+  function stat(t, kind) { $('stat').textContent = t; $('stat').className = kind || ''; }
+  function gh(path, opt, k) {
+    opt = opt || {}; opt.cache = 'no-store';
+    opt.headers = { Authorization: 'Bearer ' + (k || key()), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+    return fetch(API + path, opt);
+  }
+  function b64(blob) { return new Promise(function (ok, no) { var f = new FileReader(); f.onload = function () { ok(f.result.split(',')[1]); }; f.onerror = no; f.readAsDataURL(blob); }); }
+  function why(s) {
+    return s === 401 ? 'Your GitHub key expired or was removed. Disconnect, then make a new one.'
+      : s === 403 || s === 404 ? 'That key can\'t change your site. Make a new one and pick the -iNovrenMedia repository.'
+      : s === 409 || s === 422 ? 'GitHub was busy saving something else. Wait a few seconds and press it again.' : 'GitHub had a problem (' + s + '). Try again in a minute.';
+  }
+  async function put(path, blob, sha, note) {
+    var res = await gh('contents/' + path, { method: 'PUT', body: JSON.stringify({ message: note, content: await b64(blob), sha: sha, branch: 'main' }) });
+    if (!res.ok) throw new Error(why(res.status));
+  }
+  async function publish(p) {
+    if (busyNow) return;
+    busyNow = true; $('send').disabled = true; stat('Checking...');
+    try {
+      var path = 'posts/' + p.slug + '.md', now = await gh('contents/' + path + '?ref=main'), sha;
+      if (now.ok) sha = (await now.json()).sha; else if (now.status !== 404) throw new Error(why(now.status));
+      if (sha && !editing) throw new Error('You already have a post or draft with this title. Change the title, or open that one from the list.');
+      var want = (p.body.match(/\]\(images\/[^)\s]+\)/g) || []).map(function (m) { return m.slice(9, -1); }).filter(function (n, i, a) { return a.indexOf(n) === i; });
+      for (var i = 0; i < want.length; i++) {
+        var there = await gh('contents/images/' + encodeURIComponent(want[i]) + '?ref=main');
+        if (there.ok) continue;
+        if (there.status !== 404) throw new Error(why(there.status));
+        if (!blobs[want[i]]) throw new Error('The picture ' + want[i] + ' isn\'t here anymore. Delete that line and add the picture again.');
+        stat('Uploading picture...'); await put('images/' + want[i], blobs[want[i]], undefined, 'Add picture ' + want[i]);
+      }
+      stat('Saving your post...');
+      await put(path, new Blob([B.format(p)]), sha, (sha ? 'Update post: ' : 'New post: ') + p.title);
+      editing = { slug: p.slug, image: p.image }; save(); await live(p);
+    } catch (e) { stat(e instanceof TypeError ? 'Couldn\'t reach GitHub. Check your internet and try again.' : e.message, 'bad'); }
+    busyNow = false; draw();
+  }
+  // The site rebuilds itself after a save. Watch for the new version so "live" really means live.
+  async function live(p) {
+    for (var i = 0; i < 40; i++) {
+      stat('Saved. Your site is updating, usually about 2 minutes. You can keep this open or leave.');
+      await new Promise(function (ok) { setTimeout(ok, 10000); });
+      var t = await fetch('posts.js?t=' + Date.now(), { cache: 'no-store' }).then(function (x) { return x.text(); }).catch(function () { return ''; });
+      if ([p.title, p.game, p.date, p.blurb, p.body].concat(p.video || []).every(function (v) { return t.indexOf(JSON.stringify(v)) > -1; })) {
+        stat('It\'s live! ', 'good'); var a = document.createElement('a'); a.href = 'blog/' + p.slug + '.html?t=' + Date.now(); a.target = '_blank'; a.textContent = 'See your post'; $('stat').appendChild(a); return;
+      }
+    }
+    stat('It\'s saved, but the site is taking longer than usual. Check your blog again in a few minutes.', 'bad');
+  }
+  function linkUi() { $('link').hidden = !!key(); $('linked').hidden = !key(); draw(); }
+  $('connect').addEventListener('click', async function () {
+    var k = $('key').value.trim(), b = this;
+    if (k.indexOf('github_pat_') !== 0) { stat('That doesn\'t look right. The key starts with github_pat_', 'bad'); return; }
+    b.disabled = true; stat('Checking the key...');
+    try {
+      // Stores a tiny unused scrap on GitHub: the only way to prove the key can save. Nothing on the site changes.
+      var res = await gh('git/blobs', { method: 'POST', body: JSON.stringify({ content: 'key check', encoding: 'utf-8' }) }, k);
+      if (!res.ok) throw new Error(res.status === 401 ? 'GitHub doesn\'t recognize that key. Copy it again.' : why(res.status));
+      localStorage.setItem(TOKEN, k); $('key').value = ''; linkUi(); stat('Connected. You can publish from here now.', 'good');
+    } catch (e) { stat(e instanceof TypeError ? 'Couldn\'t reach GitHub. Check your internet and try again.' : e.message, 'bad'); }
+    b.disabled = false;
+  });
+  $('forget').addEventListener('click', function () { try { localStorage.removeItem(TOKEN); } catch (e) {} linkUi(); stat('Disconnected from this browser. To switch the key off completely, delete it in your GitHub settings.'); });
+
   function save() { try { var s = { editing: editing }; F.forEach(function (k) { s[k] = $(k).value; }); localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
   function changed() { save(); draw(); }
   function fill(s, ed) { editing = ed || null; F.forEach(function (k) { $(k).value = s[k] || ''; }); if (!$('date').value) $('date').value = today(); changed(); }
@@ -144,17 +237,17 @@
   });
 
   // Toolbar
-  function put(before, after, sample) {
+  function insert(before, after, sample) {
     var t = $('body'), a = t.selectionStart, b = t.selectionEnd, mid = t.value.slice(a, b) || sample;
     t.focus(); t.setRangeText(before + mid + after, a, b, 'end'); t.setSelectionRange(a + before.length, a + before.length + mid.length); changed();
   }
   function lead() { var v = $('body').value.slice(0, $('body').selectionStart); return !v || /\n\n$/.test(v) ? '' : /\n$/.test(v) ? '\n' : '\n\n'; }
   document.querySelector('.tb').addEventListener('click', function (e) {
     var d = e.target.getAttribute('data-do');
-    if (d === 'h') put(lead() + '## ', '\n\n', 'Heading');
-    if (d === 'b') put('**', '**', 'bold words');
-    if (d === 'l') put(lead() + '- ', '\n', 'First thing');
-    if (d === 'a') put('[', '](https://)', 'link words');
+    if (d === 'h') insert(lead() + '## ', '\n\n', 'Heading');
+    if (d === 'b') insert('**', '**', 'bold words');
+    if (d === 'l') insert(lead() + '- ', '\n', 'First thing');
+    if (d === 'a') insert('[', '](https://)', 'link words');
     if (d === 'p') $('pic').click();
   });
   // Pictures: shrink, clean up the name, save a copy to Downloads for the upload step
@@ -167,9 +260,9 @@
       var x = c.getContext('2d'); x.fillStyle = '#0e0c13'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(src);
       c.toBlob(function (blob) {
         var name = (slugify(file.name.replace(/\.[^.]*$/, '')) || 'picture') + '-' + Date.now().toString(36).slice(-4) + '.jpg';
-        pics[name] = URL.createObjectURL(blob);
-        var a = document.createElement('a'); a.href = pics[name]; a.download = name; a.click();
-        put(lead() + '![', '](images/' + name + ')\n\n', 'what the picture shows'); say('Saved ' + name + ' to your Downloads.');
+        pics[name] = URL.createObjectURL(blob); blobs[name] = blob;
+        if (!key()) { var a = document.createElement('a'); a.href = pics[name]; a.download = name; a.click(); }
+        insert(lead() + '![', '](images/' + name + ')\n\n', 'what the picture shows'); say(key() ? 'Picture added.' : 'Saved ' + name + ' to your Downloads.');
       }, 'image/jpeg', 0.85);
     };
     img.src = src;
@@ -192,7 +285,7 @@
 
   B.posts.map(function (p) { return p.game; }).filter(function (g, i, a) { return a.indexOf(g) === i; }).forEach(function (g) { var o = document.createElement('option'); o.value = g; $('games').appendChild(o); });
   var old = null; try { old = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-  fill(old || {}, old && old.editing);
+  fill(old || {}, old && old.editing); linkUi();
 })();
 </script>
 </body>
